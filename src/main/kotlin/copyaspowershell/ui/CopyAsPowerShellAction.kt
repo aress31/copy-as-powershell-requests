@@ -11,10 +11,11 @@ import com.formdev.flatlaf.util.SystemInfo
 import copyaspowershell.BodyEncoding
 import java.awt.Component
 import java.util.Optional
+import javax.swing.Icon
 import javax.swing.JMenuItem
 import kotlin.jvm.optionals.getOrNull
 
-private const val SHORTCUT_KEY = 'L'
+private const val SHORTCUT = "Shift+C"
 
 internal class CopyAsPowerShellAction(
     private val copy: (List<HttpRequestResponse>, BodyEncoding) -> Unit,
@@ -23,7 +24,7 @@ internal class CopyAsPowerShellAction(
     HotKeyHandler {
     override fun name() = "Copy as PowerShell request(s)"
 
-    override fun hotkey() = if (SystemInfo.isMacOS) "Cmd+$SHORTCUT_KEY" else "Ctrl+$SHORTCUT_KEY"
+    override fun hotkey() = if (SystemInfo.isMacOS) "Cmd+$SHORTCUT" else "Ctrl+$SHORTCUT"
 
     override fun handle(event: HotKeyEvent) {
         val messages = event.selectedRequestResponses().ifEmpty { event.messageEditorRequestResponse().asSelection() }
@@ -37,14 +38,15 @@ internal class CopyAsPowerShellAction(
         // Burp owns the active binding, which can differ from the default or be unassigned.
         fun item(
             label: String,
+            icon: Icon,
             encoding: BodyEncoding,
-        ) = JMenuItem(label).apply {
+        ) = JMenuItem(label, icon).apply {
             addActionListener { copy(messages, encoding) }
         }
 
         return listOf(
-            item(name(), BodyEncoding.STANDARD),
-            item("${name()} (base64-encoded body)", BodyEncoding.BASE64),
+            item(name(), MenuIcons.terminal, BodyEncoding.STANDARD),
+            item("${name()} (base64-encoded body)", MenuIcons.code, BodyEncoding.BASE64),
         )
     }
 

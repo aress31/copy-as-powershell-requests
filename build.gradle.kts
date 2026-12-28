@@ -15,6 +15,7 @@ dependencies {
     compileOnly(libs.montoya.api)
 
     implementation(libs.flatlaf.core)
+    implementation(libs.bundles.ikonli)
 }
 
 val burpJvm = JvmTarget.JVM_21
@@ -46,7 +47,9 @@ tasks.shadowJar {
     from(files("LICENSE", "NOTICE")) {
         into("META-INF")
     }
-    filesMatching("META-INF/*.kotlin_module") {
+    // Ikonli discovers the bundled icon packs through Java's ServiceLoader.
+    filesMatching(listOf("META-INF/services/**", "META-INF/*.kotlin_module")) {
         duplicatesStrategy = DuplicatesStrategy.INCLUDE
     }
+    mergeServiceFiles()
 }

@@ -16,7 +16,7 @@ In Burp, open **Extensions → BApp Store** and search for [Copy as PowerShell R
 ## Copy requests
 
 1. Select one or more rows in **Proxy → HTTP history**, or open a request in **Repeater**.
-2. Press <kbd>Ctrl+L</kbd> on Windows or Linux, or <kbd>Cmd+L</kbd> on macOS.
+2. Press <kbd>Ctrl+Shift+C</kbd> on Windows or Linux, or <kbd>Cmd+Shift+C</kbd> on macOS.
 3. Paste the script into a text editor to review the URL, method, headers, cookies and body of each request.
 
 If the shortcut is already assigned, use the right-click menu or open **Settings → User interface → Hotkeys**. Double-click **Copy as PowerShell request(s)**, press an unused key combination and click **Apply**.
@@ -72,7 +72,8 @@ In Burp, open **Extensions → Installed**, click **+** (Add extension), select 
 <summary>Project structure</summary>
 
 - [CopyAsPowerShellExtension](src/main/kotlin/burp/CopyAsPowerShellExtension.kt) registers and unloads the Montoya handlers. [ExtensionInfo](src/main/kotlin/copyaspowershell/ExtensionInfo.kt) checks Burp compatibility.
-- [CopyAsPowerShellAction](src/main/kotlin/copyaspowershell/ui/CopyAsPowerShellAction.kt) handles menu and keyboard input. [RequestCopier](src/main/kotlin/copyaspowershell/RequestCopier.kt) reads selected requests and updates the clipboard.
+- [CopyAsPowerShellAction](src/main/kotlin/copyaspowershell/ui/CopyAsPowerShellAction.kt) handles menu and keyboard input. [MenuIcons](src/main/kotlin/copyaspowershell/ui/MenuIcons.kt) renders the Feather icons using the current theme.
+- [RequestCopier](src/main/kotlin/copyaspowershell/RequestCopier.kt) reads selected requests and updates the clipboard.
 - [PowerShellRequest](src/main/kotlin/copyaspowershell/PowerShellRequest.kt) builds each command. [PowerShellEncoding](src/main/kotlin/copyaspowershell/PowerShellEncoding.kt) quotes text and encodes bytes to keep request data separate from PowerShell code.
 
 </details>
