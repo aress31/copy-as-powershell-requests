@@ -1,85 +1,67 @@
 package copyaspowershell
 
-import kotlin.io.encoding.Base64
-
 private val supportedMethods = setOf("DEFAULT", "GET", "HEAD", "POST", "PUT", "DELETE", "TRACE", "OPTIONS", "MERGE", "PATCH")
-
-internal enum class BodyEncoding {
-    STANDARD,
-    BASE64,
-}
 
 internal class PowerShellRequest(
     private val method: String,
     private val url: String,
-    private val headers: List<Pair<String, String>>,
+    private val headers: Map<String, String>,
+    private val contentType: String?,
+    private val userAgent: String?,
     private val cookies: List<Pair<String, String>>,
     private val body: ByteArray,
 ) {
-    val isMethodSupported = method in supportedMethods
+    val isMethodSupported = method.uppercase() in supportedMethods
 
     fun appendTo(
         output: StringBuilder,
         encoding: BodyEncoding,
     ) {
         with(output) {
-            line($$"$method = [Microsoft.PowerShell.Commands.WebRequestMethod]::$${method.quoted()}")
-            line($$"$URI = [System.Uri]::new($${url.quoted()})")
-            line($$"$maximumRedirection = [System.Int32] 0")
+            line($$"$method = $${method.toPowerShellLiteral()}")
+            line($$"$URI = [System.Uri]::new($${url.toPowerShellLiteral()})")
             appendHeaders()
             appendCookies()
-            val bodyVariable = appendBody(encoding)
-            appendInvocation(bodyVariable)
+            appendBody(encoding)
+            appendInvocation()
         }
     }
 
     private fun StringBuilder.appendHeaders() {
-        line($$"$headers = [System.Collections.Generic.Dictionary[string,string]]::new()")
+        line($$"$headers = @{}")
         for ((name, value) in headers) {
-            when (name.lowercase()) {
-                "connection", "content-length", "cookie" -> continue
-                "content-type" -> line($$"$contentType = [System.String]::new($${value.quoted()})")
-                "user-agent" -> line($$"$userAgent = [System.String]::new($${value.quoted()})")
-                else -> line($$"$headers.Add($${name.quoted()}, $${value.quoted()})")
-            }
+            line($$"$headers[$${name.toPowerShellLiteral()}] = $${value.toPowerShellLiteral()}")
         }
+        contentType?.let { line($$"$contentType = $${it.toPowerShellLiteral()}") }
+        userAgent?.let { line($$"$userAgent = $${it.toPowerShellLiteral()}") }
     }
 
     private fun StringBuilder.appendCookies() {
         if (cookies.isEmpty()) return
-        line($$"$webSession = [Microsoft.PowerShell.Commands.WebRequestSession]::new()")
+        // New-Object also loads the web cmdlet types in a fresh PowerShell session.
+        line($$"$webSession = New-Object Microsoft.PowerShell.Commands.WebRequestSession")
         for ((name, value) in cookies) {
-            val cookie = "[System.Net.Cookie]::new(${name.quoted()}, ${value.quoted()})"
+            val cookie = "[System.Net.Cookie]::new(${name.toPowerShellLiteral()}, ${value.toPowerShellLiteral()})"
             line($$"$webSession.Cookies.Add($URI, $$cookie)")
         }
     }
 
-    private fun StringBuilder.appendBody(encoding: BodyEncoding): String? {
-        if (body.isEmpty()) return null
-        return when (encoding) {
-            BodyEncoding.STANDARD -> {
-                line($$"$body = [System.String]::new($${body.toString(Charsets.ISO_8859_1).quoted()})")
-                $$"$body"
-            }
-
-            BodyEncoding.BASE64 -> {
-                append($$"$body64 = [System.String]::new(\"")
-                Base64.encodeToAppendable(body, this)
-                line("\")")
-                line($$"$bytes = [System.Convert]::FromBase64String($body64)")
-                $$"$bytes"
-            }
-        }
+    private fun StringBuilder.appendBody(encoding: BodyEncoding) {
+        if (body.isEmpty()) return
+        append($$"$body = ")
+        appendBodyLiteral(body, encoding)
+        append(System.lineSeparator())
     }
 
-    private fun StringBuilder.appendInvocation(bodyVariable: String?) {
-        append($$"$response = (Invoke-WebRequest -Method $method -Uri $URI")
-        append($$" -MaximumRedirection $maximumRedirection -Headers $headers")
-        if (headers.any { it.first.equals("content-type", ignoreCase = true) }) append($$" -ContentType $contentType")
-        if (headers.any { it.first.equals("user-agent", ignoreCase = true) }) append($$" -UserAgent $userAgent")
+    private fun StringBuilder.appendInvocation() {
+        // Windows PowerShell 5.1 can run page scripts during full HTML parsing.
+        append($$"$response = Invoke-WebRequest -UseBasicParsing -Method $method -Uri $URI")
+        append($$" -MaximumRedirection 0 -Headers $headers")
+        if (contentType != null) append($$" -ContentType $contentType")
+        if (userAgent != null) append($$" -UserAgent $userAgent")
         if (cookies.isNotEmpty()) append($$" -WebSession $webSession")
-        if (bodyVariable != null) append(" -Body ").append(bodyVariable)
-        line(")")
+        if (body.isNotEmpty()) append($$" -Body $body")
+        append(System.lineSeparator())
         append($$"$response")
     }
 }
@@ -87,15 +69,3 @@ internal class PowerShellRequest(
 private fun StringBuilder.line(value: String) {
     append(value).append(System.lineSeparator())
 }
-
-private fun String.quoted(): String =
-    buildString(length + 2) {
-        append('"')
-        for (char in this@quoted) {
-            when (char) {
-                '`', '#', '"', '\'', '$' -> append('`')
-            }
-            append(char)
-        }
-        append('"')
-    }

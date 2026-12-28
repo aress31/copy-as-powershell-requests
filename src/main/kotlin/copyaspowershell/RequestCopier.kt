@@ -8,6 +8,8 @@ import burp.api.montoya.logging.Logging
 import java.awt.Toolkit
 import java.awt.datatransfer.StringSelection
 
+private val managedHeaders = setOf("connection", "content-length", "content-type", "cookie", "user-agent")
+
 internal class RequestCopier(
     private val logging: Logging,
     private val writeClipboard: (String) -> Unit = ::writeSystemClipboard,
@@ -19,25 +21,23 @@ internal class RequestCopier(
         var missing = 0
         var malformed = 0
         var unsupported = 0
-        val script =
-            buildString {
-                for (message in messages) {
-                    val request =
-                        try {
-                            message.request()?.toPowerShellRequest()
-                        } catch (_: MalformedRequestException) {
-                            malformed++
-                            continue
-                        }
-                    if (request == null) {
-                        missing++
-                        continue
-                    }
-                    if (!request.isMethodSupported) unsupported++
-                    request.appendTo(this, encoding)
-                    append(System.lineSeparator()).append(System.lineSeparator())
+        val script = StringBuilder()
+        for (message in messages) {
+            val request =
+                try {
+                    message.request()?.toPowerShellRequest()
+                } catch (_: MalformedRequestException) {
+                    malformed++
+                    continue
                 }
+            if (request == null) {
+                missing++
+                continue
             }
+            if (!request.isMethodSupported) unsupported++
+            request.appendTo(script, encoding)
+            script.append(System.lineSeparator()).append(System.lineSeparator())
+        }
 
         val skipped = missing + malformed
         if (skipped > 0) {
@@ -49,7 +49,7 @@ internal class RequestCopier(
         if (script.isEmpty()) return
 
         try {
-            writeClipboard(script)
+            writeClipboard(script.toString())
         } catch (_: IllegalStateException) {
             logging.raiseErrorEvent("The clipboard is busy. Try copying as PowerShell again.")
             return
@@ -66,10 +66,23 @@ private fun HttpRequest.toPowerShellRequest() =
     PowerShellRequest(
         method = method(),
         url = url(),
-        headers = headers().map { it.name() to it.value() },
+        headers = requestHeaders(),
+        contentType = headerValue("Content-Type"),
+        userAgent = headerValue("User-Agent"),
         cookies = parameters(HttpParameterType.COOKIE).map { it.name() to it.value() },
         body = body().bytes,
     )
+
+private fun HttpRequest.requestHeaders(): Map<String, String> {
+    // Invoke-WebRequest takes a single value per header and handles some fields separately.
+    val result = sortedMapOf<String, String>(String.CASE_INSENSITIVE_ORDER)
+    for (header in headers()) {
+        val name = header.name()
+        if (name.startsWith(':') || name.lowercase() in managedHeaders) continue
+        result.merge(name, header.value()) { previous, next -> "$previous, $next" }
+    }
+    return result
+}
 
 private fun writeSystemClipboard(script: String) {
     Toolkit.getDefaultToolkit().systemClipboard.setContents(StringSelection(script), null)

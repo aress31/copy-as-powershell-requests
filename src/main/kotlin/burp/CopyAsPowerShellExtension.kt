@@ -3,6 +3,7 @@ package burp
 import burp.api.montoya.BurpExtension
 import burp.api.montoya.MontoyaApi
 import burp.api.montoya.core.Registration
+import burp.api.montoya.ui.UserInterface
 import copyaspowershell.EXTENSION_NAME
 import copyaspowershell.EXTENSION_VERSION
 import copyaspowershell.RequestCopier
@@ -15,6 +16,18 @@ class CopyAsPowerShellExtension : BurpExtension {
         extension.setName(EXTENSION_NAME)
         val logging = api.logging()
         val registrations = ArrayDeque<Registration>()
+
+        fun registerCopyAction(
+            ui: UserInterface,
+            action: CopyAsPowerShellAction,
+        ) {
+            registrations += ui.registerContextMenuItemsProvider(action)
+            try {
+                registrations += ui.registerHotKeyHandler(action, action)
+            } catch (e: Exception) {
+                logging.logToError("Could not register ${action.hotkey()}. Use the context menu instead.", e)
+            }
+        }
 
         fun unload() {
             while (registrations.isNotEmpty()) {
@@ -29,15 +42,10 @@ class CopyAsPowerShellExtension : BurpExtension {
 
         try {
             checkBurpVersion(api.burpSuite().version())
-            val ui = api.userInterface()
-            val action = CopyAsPowerShellAction(RequestCopier(logging)::copy)
             registrations += extension.registerUnloadingHandler(::unload)
-            registrations += ui.registerContextMenuItemsProvider(action)
-            try {
-                registrations += action.registerShortcut(ui)
-            } catch (e: Exception) {
-                logging.logToError("Could not register ${action.hotkey()}. Use the context menu instead.", e)
-            }
+
+            val action = CopyAsPowerShellAction(RequestCopier(logging)::copy)
+            registerCopyAction(api.userInterface(), action)
             logging.logToOutput("$EXTENSION_NAME $EXTENSION_VERSION loaded.")
         } catch (failure: Throwable) {
             unload()
