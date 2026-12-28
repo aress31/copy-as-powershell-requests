@@ -1,0 +1,35 @@
+name: Request a feature
+description: Suggest an improvement to Copy as PowerShell Requests.
+labels: [enhancement]
+assignees: [aress31]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        [Search existing requests](https://github.com/aress31/copy-as-powershell-requests/issues?q=is%3Aissue+label%3Aenhancement) before opening a new one.
+
+        **Requests are public.** Use dummy data in examples and screenshots. Remove cookies, tokens, private URLs and personal data.
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: What are you trying to do?
+      description: Describe where the current workflow gets in your way.
+      placeholder: I often copy several requests and have trouble telling the generated scripts apart.
+    validations:
+      required: true
+
+  - type: textarea
+    id: outcome
+    attributes:
+      label: What would help?
+      description: Describe the change you would like in Burp or in the generated PowerShell.
+      placeholder: Add a comment with the method and path before each copied request.
+    validations:
+      required: true
+
+  - type: textarea
+    id: context
+    attributes:
+      label: Examples or workarounds
+      description: Share a small example of the desired output or explain how you handle this today.

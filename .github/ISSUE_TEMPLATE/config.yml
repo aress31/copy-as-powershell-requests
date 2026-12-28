@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Build and installation guide
+    url: https://github.com/aress31/copy-as-powershell-requests#installation
+    about: Learn how to build the JAR and load it in Burp Suite.

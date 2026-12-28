@@ -2,12 +2,12 @@ Uuid: 4da25d602db04f5ca7c4b668e4611cfe
 ExtensionType: 1
 Name: Copy as PowerShell Requests
 RepoName: copy-as-powershell-requests
-ScreenVersion: 1.1
-SerialVersion: 3
+ScreenVersion: 2.0
+SerialVersion: 4
 MinPlatformVersion: 0
 ProOnly: False
-Author: Alexandre Teyar, Aegis Cyber (www.aegiscyber.co.uk)
-ShortDescription: Copies the selected request(s) as PowerShell invocation(s).
+Author: Alexandre Teyar, Aegis Cyber — www.aegiscyber.co.uk
+ShortDescription: Copy HTTP requests as PowerShell commands with optional Base64 encoding for binary bodies.
 EntryPoint: build/libs/copy-as-powershell-requests-all.jar
-BuildCommand: gradle fatJar
+BuildCommand: ./gradlew shadowJar
 SupportedProducts: Pro, Community

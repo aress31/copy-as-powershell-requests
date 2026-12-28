@@ -1,0 +1,63 @@
+name: Report a bug
+description: Report a problem building, loading or using Copy as PowerShell Requests.
+labels: [bug]
+assignees: [aress31]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        [Search existing issues](https://github.com/aress31/copy-as-powershell-requests/issues?q=is%3Aissue) before submitting a report.
+
+        **Reports are public.** Use dummy requests. Remove cookies, tokens, private URLs and personal data from scripts, logs and screenshots. Base64 bodies can be decoded.
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: Include the Burp tool and menu option you used. For build problems, include the Gradle command.
+      placeholder: |
+        1. Select a request in Proxy → HTTP history.
+        2. Choose Copy as PowerShell request(s).
+        3. Paste the result into a text editor.
+    validations:
+      required: true
+
+  - type: textarea
+    id: actual
+    attributes:
+      label: What happened?
+      description: Include any relevant error from Burp, PowerShell or Gradle.
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect?
+    validations:
+      required: true
+
+  - type: input
+    id: environment
+    attributes:
+      label: Environment
+      description: Include your OS, Burp edition and version, extension version or commit, and PowerShell version as applicable. For build problems, include the JDK version.
+      placeholder: Windows 11, Burp Community [version], extension [version] from the BApp Store, PowerShell 7
+    validations:
+      required: true
+
+  - type: dropdown
+    id: mode
+    attributes:
+      label: Copy mode
+      options:
+        - Standard
+        - Base64-encoded body
+        - Both
+
+  - type: textarea
+    id: example
+    attributes:
+      label: Minimal example
+      description: Paste a small dummy HTTP request and the generated PowerShell that shows the problem. Use example.invalid for the host.
+      render: text

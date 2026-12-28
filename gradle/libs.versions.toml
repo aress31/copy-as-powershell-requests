@@ -1,0 +1,12 @@
+[versions]
+ktlint = "1.8.0"
+
+[libraries]
+flatlaf-core = "com.formdev:flatlaf:3.8"
+# Keep the Burp release and build in ExtensionInfo.kt in sync with Montoya.
+montoya-api = "net.portswigger.burp.extensions:montoya-api:2026.7"
+
+[plugins]
+kotlin-jvm = { id = "org.jetbrains.kotlin.jvm", version = "2.5.0" }
+shadow = { id = "com.gradleup.shadow", version = "9.6.1" }
+spotless = { id = "com.diffplug.spotless", version = "8.12.0" }

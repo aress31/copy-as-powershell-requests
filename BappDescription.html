@@ -1,1 +1,53 @@
-<p>This extension copies the selected request(s) as PowerShell invocation(s).</p>
+<p>
+  Copy one or more HTTP requests from Burp Suite as editable PowerShell
+  <code>Invoke-WebRequest</code> commands. Each request gets its own command
+  with variables for the URL, method, headers, cookies and body. The extension
+  copies the script to your clipboard without running it.
+</p>
+
+<h2>How to use</h2>
+<ol>
+  <li>
+    Select one or more requests in <strong>Proxy &gt; HTTP history</strong>
+    or open a request in an HTTP message editor such as Repeater.
+  </li>
+  <li>
+    Right-click the selection and open
+    <strong>Extensions &gt; Copy as PowerShell Requests</strong>.
+  </li>
+  <li>Choose a format and paste the script into a text editor for review.</li>
+</ol>
+
+<h2>Copy formats</h2>
+<ul>
+  <li>
+    <strong>Copy as PowerShell request(s)</strong> keeps text bodies readable
+    so you can edit them. Use <strong>Ctrl+P</strong> on Windows or Linux,
+    or <strong>Cmd+P</strong> on macOS, to copy in this format.
+  </li>
+  <li>
+    <strong>Copy as PowerShell request(s) (base64-encoded body)</strong>
+    encodes file uploads and other binary bodies as Base64. The script
+    decodes the body back into bytes.
+  </li>
+</ul>
+
+<p>
+  To change the shortcut, go to
+  <strong>Settings &gt; User interface &gt; Hotkeys</strong>.
+</p>
+
+<p>
+  <strong>Review scripts before running or sharing them.</strong> They can
+  contain session cookies, authorization headers and private data, including
+  data in Base64 bodies.
+</p>
+
+<h2>Requirements</h2>
+<p>Requires Burp Suite 2026.7 or later (Community Edition or Professional).</p>
+
+<p>
+  <a href="https://github.com/aress31/copy-as-powershell-requests">Project on GitHub</a>
+  &middot;
+  <a href="https://github.com/aress31/copy-as-powershell-requests/issues/new/choose">Report an issue</a>
+</p>

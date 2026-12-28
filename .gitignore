@@ -1,9 +1,17 @@
-*.swp
-.classpath
-.gradle/
-.idea/
-.project
-.settings/
-.vscode/
-bin/
-build/
+# Gradle and Kotlin build output
+/.gradle/
+/.kotlin/
+/build/
+/bin/
+*.class
+
+# VS Code
+/.vscode/
+
+# JVM crash reports and heap dumps
+hs_err_pid*.log
+*.hprof
+
+# Desktop metadata
+.DS_Store
+Thumbs.db
