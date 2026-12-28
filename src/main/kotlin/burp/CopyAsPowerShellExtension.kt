@@ -23,7 +23,7 @@ class CopyAsPowerShellExtension : BurpExtension {
         ) {
             registrations += ui.registerContextMenuItemsProvider(action)
             try {
-                registrations += ui.registerHotKeyHandler(action, action)
+                registrations += action.registerShortcut(ui)
             } catch (e: Exception) {
                 logging.logToError("Could not register ${action.hotkey()}. Use the context menu instead.", e)
             }
